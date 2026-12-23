@@ -19,15 +19,14 @@
   - Logical FS Tarballs (3): `fs/tvconfig.tar.gz` (507 entries), `fs/tvcertificate.tar.gz` (11 entries), `fs/factory.tar.gz` (5 entries).
 - **Intentionally Skipped / Hardware-Sealed:** `cache` (`p29`, 921M), `userdata` (`p33`, 3.51G), and hardware-sealed `mmcblk0rpmb` (512K, unreadable via `dd`).
 
-## §3 Packages & RAM Baseline (Phase 2 Input)
-- **Active HOME launcher:** `tv.cloudwalker.cwnxt.launcher.com` (`/vendor/app/cw_launcher/cw_launcher.apk`), top RSS consumer at **173,404 KB (~173 MB)**.
-- **Candidate Bloat / Ads / Stores (verify & disable reversibly in Phase 2):**
-  - CloudWalker: `tv.cloudwalker.cwnxt.launcher.com` (only AFTER replacement launcher works), `tv.cloudwalker.market`, `tv.cloudwalker.cloudwalkeruniverse`, `tv.cloudwalker.search`, `tv.cloudwalker.updater`, `tv.cloudwalker.apiservice`, `tv.cloudwalker.channels`
-  - OEM / Ad / Demo: `com.cvte.ad.spider` (`SpiderAd`), `com.stark.store`, `fusion.android.tv.demo` (`RetailDisplay`), `com.mediatek.bootvideo`, `com.cvte.tv.pictorial`, `com.mstar.android.media.tests`
-  - Preinstalled/User Streaming (confirm with owner before removing): `in.startv.hotstar`, `in.startv.hotstartvonly`, `com.zee5.aosp`, `com.sonyliv`, `com.amazon.amazonvideo.livingroom`, `com.july.ndtv`, `com.google.android.youtube.tv`, `gaia.app.user`, `com.seraphic.openinet.cvte`
-  - Owner Apps to Preserve: `org.smarttube.stable`, `git.artdeell.mjlaunch.debug`, `com.aefyr.sai`, `com.yablio.sendfilestotv`, `com.gannicus.android.filemanager`
-- **DO NOT DISABLE (Core TV / Input / Settings / Factory):** `com.cvte.tv.setting`, `com.cvte.tv.api.impl`, `com.cvte.tv.globalui`, `com.cvte.tvservice`, `com.cvte.tv.ucservice`, `com.cvte.settings`, `com.cvte.fac.menu`, `com.cvte.factory.service`, `com.cvte.tv.media`, `com.mediatek.tvinput`, `com.mediatek.tvinputservice.arbitratorservice`, `com.android.providers.tv`, `com.android.systemui`, `com.android.packageinstaller`, `com.android.webview`, `com.android.inputmethod.latin`.
-- **Investigate in Phase 2 before touching:** `com.example.user.myapplication` (`/system/app/direc-tboot/direc-tboot.apk`, 56 MB RSS), `com.cvte.tv.burn` (52 MB RSS), `com.cvte.tv.steward`, `com.cvte.tv.remotedebug`, `com.cvte.tv.systemupgrade`.
+## §3 Packages & RAM Baseline (VERIFIED 2026-12-23, Phase 2 Complete)
+- **Replacement Launcher:** `org.cosinus.launchertv/.Launcher` (`alescdb/LauncherTV` v2.0.2, pure Java, `2.04 MB` APK, upstream SHA256 verified, default HOME across reboot, `107.3 MB` RSS vs `160.7 MB` CloudWalker launcher).
+- **Reversibly Disabled (`pm disable-user --user 0`, 19 packages):** `tv.cloudwalker.cwnxt.launcher.com`, `tv.cloudwalker.market`, `tv.cloudwalker.cloudwalkeruniverse`, `tv.cloudwalker.search`, `tv.cloudwalker.updater`, `tv.cloudwalker.apiservice`, `com.cvte.ad.spider`, `com.stark.store`, `fusion.android.tv.demo`, `com.mediatek.bootvideo`, `com.cvte.tv.pictorial`, `com.mstar.android.media.tests`, `com.android.browser`, `com.cvte.tv.steward` (`TvAssistant`), `com.cvte.tv.burn`, `com.cvte.tv.remotedebug`, `com.cvte.tv.systemupgrade`, `com.google.android.leanbacklauncher.partnercustomizer`, `com.android.providers.calendar`.
+- **DO NOT DISABLE (Core TV / Input / Settings / Factory / Boot):** `com.cvte.tv.setting`, `com.cvte.tv.api.impl`, `com.cvte.tv.globalui`, `com.cvte.tvservice`, `com.cvte.tv.ucservice`, `com.cvte.settings`, `com.cvte.fac.menu`, `com.cvte.factory.service`, `com.cvte.tv.media`, `com.mediatek.tvinput`, `com.mediatek.tvinputservice.arbitratorservice`, `com.android.providers.tv`, `com.android.systemui`, `com.android.packageinstaller`, `com.android.webview`, `com.android.inputmethod.latin`, `com.example.user.myapplication` (`FallbackHome`, `mPriority=-1000`).
+- **Before/After RAM & Storage Baseline (899 MB RAM + 500 MB `zram0`):**
+  - Pre-reset stock: `729 MB` used / `169 MB` avail, `zram0` `64 MB`, `/data` `1.8G` (`56%`).
+  - Post-reset stock: `783 MB` used / `115 MB` avail, `zram0` `60 MB`, `/data` `92M` (`3%`).
+  - Post-debloat reboot: `725 MB` used / `173 MB` avail (`+58 MB` vs post-reset stock), `zram0` `51 MB` (`-9 MB`), `/data` `96M` (`3%`).
 
 ## §4 IR Protocol & Keymaps (VERIFIED from `/vendor/tvconfig/config/ir_config.ini`)
 - **Receiver:** `/dev/input/event0` (`MStar Smart TV IR Receiver`, Bus `0018`, Vendor `3697`, Product `0001`), keylayout `/vendor/usr/keylayout/Vendor_3697_Product_0001.kl`, sysfs `/sys/devices/ir/`.
