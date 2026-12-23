@@ -1,0 +1,14 @@
+.env
+*.env.local
+pack-*.txt
+out-*.txt
+.pack.tmp.*
+.cache/
+backups/
+*.bin
+*.img
+*.img.gz
+*.tar
+*.tar.gz
+*.tar.xz
+*.zip

@@ -1,0 +1,25 @@
+# AGENTS.md (attach pack-aisen-tv.txt at the start of every new chat, then type: start)
+
+## Project & Constraints
+- **Goal:** Research feasibility and root an Aisen Android 9 TV, debloat it with a clean launcher, build a clean OnePlus 12 IR remote profile, and evaluate lightweight Linux/server use (`chroot`/Alpine or similar) if viable.
+- **Hard limits:** Keep the TV safe and usable as a normal TV/monitor (no bricking or permanent hardware/OS damage; verify backup/recovery before persistent system writes; temporary DRM/Widevine impact is acceptable). Public repo: never commit device IDs (SN, MACs, burned keys, LAN IPs) or secrets.
+- **Target:** Aisen TV (India, Cloud TV UI), board `TP.SK518D.PB802`, panel `HV430FHB-F90`, Android `9.0` (`20220604_082743`), 4-core CPU, `Mali-G31MP2`, 1GB RAM / 8GB storage.
+- **Host & Workspace:** Phone-only Termux on OnePlus 12 (`CPH2573`, unrooted YAAP, IR blaster, no PC). Workspace: `~/aisen-tv` (`https://github.com/cozmicat123/aisen-tv`, `public`, `main`).
+
+## Core Operating Rules
+1. **Session start:** On `start`, echo `sha256` from `END_OF_PACK`, read `STATE.md`, and work only on `Active Phase` / `Next` until `Stop When` is met (prevents drift).
+2. **Phase stop & gated splits:** When `Stop When` is met (or on drift/`switch`/`reset`), update `STATE.md` (and `KNOWLEDGE.md` if used), commit/push if git-backed, run `./pack.sh`, and output:
+   `DONE: open a new chat, attach pack-aisen-tv.txt, type: start.`
+   Treat casual replies (`continue`, `next`, `go ahead`) at a boundary as packing unless the owner writes literal `OVERRIDE PHASE STOP`. Split a phase into subphases only at a clean milestone when heavy logs, dead ends, or large remaining work cause context drag and exact paths, findings, and next steps are saved to `STATE.md` (justify in 1-2 lines; stay in-chat for small fixes or mid-loop work; avoid 3+ splits without verified progress).
+3. **Inspect & scope before acting:** Quote exact observed state (`file:line`, config, or live command output) before editing files or changing system state. Keep diffs strictly scoped—treat questions as read-only, avoid unrequested rewrites, and flag destructive or irreversible steps (flashing, wiping, partitioning, service edits) before running them.
+4. **Verify reality & break loops:** Treat leads, errors, and docs (`STATE.md`, `KNOWLEDGE.md`) as hypotheses until checked against live logs, files, or target output (**VERIFIED** vs. **HYPOTHESIS**). Follow live reality over stale docs and report conflicts. Revert failed changes; after 2 consecutive failed attempts on the same witness, stop, revert to clean state, and re-diagnose or split chats.
+5. **Primary sources only:** Base choices on official docs, upstream source, real binaries/configs, or live probes. Leave methods, tools, and architecture undecided until Phase 0 Go/No-Go; write `UNKNOWN` and inspect instead of guessing.
+6. **Reuse before reinventing:** Prefer proven upstream tools, packages, configs, and minimal diffs over custom rewrites.
+7. **Witness-gated audits & protected checks:** On audits or "is it fine?" checks, run real verifiers first, then probe untested paths and edge cases. Edit working files/configs only with a concrete failure witness (location, trigger, failing check/log or repro); leave unproven suspicions as `HYPOTHESIS`. Never weaken, skip, or silence existing checks without owner approval. Accept `NO VERIFIED DEFECTS` once checks and probes pass; run one bounded pass, fix witnessed defects, re-verify, and stop.
+
+## Termux Workflow, Safety & Memory
+- **Reply shape:** (1) 1-2 lines: what and why; (2) one re-runnable Termux block in `( ... )` with `set -euo pipefail`; (3) exact `Paste back:` or `Attach:` line. Edit via commands (`cat <<'EOF'`, `python3`, `sed`, `git apply`) with zero triple backticks/tildes inside blocks.
+- **Major decisions:** Explain Go/No-Go, risky/irreversible steps, or big trade-offs in plain English with a researched recommendation before acting.
+- **Output routing:** Run blocks `> 15` lines or outputs `> 80` lines via `./run.sh <name> -- ...` (auto-chunks to `/sdcard/Download/out-aisen-tv*.txt`) and ask to attach the file(s). Wrap short outputs (`<= 80` lines) in `--- OUTPUT START ---` / `--- OUTPUT END ---`. Verify writes inline (`wc -l`, `git diff --stat`, syntax checks).
+- **Termux & security:** Use `$TMPDIR`/`.cache/` (no `/tmp`), `ln -s` (no hardlinks), stdlib `python3`, and `set -o pipefail` (avoid `| head`/`| grep -q` under `pipefail`). Delete old targets before writing to `/sdcard/Download/` and keep only `pack-aisen-tv.txt` and current `out-aisen-tv*.txt` there. Never print/commit secrets, keys, `.env`, or personal IDs; verify live on target instead of trusting docs or empty searches.
+- **Two-tier memory & caps:** Keep `AGENTS.md` <= 40 lines (<= 800 words) and `STATE.md` <= 100 lines (packed every handoff, with a `KNOWLEDGE.md` section index if used). Store deep verified specs in `KNOWLEDGE.md` (unpacked, read on demand, <= 200 lines; merge subphase notes and replace superseded facts at parent-phase close).
