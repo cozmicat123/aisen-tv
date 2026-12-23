@@ -1,0 +1,264 @@
+Filetype: IR signals file
+Version: 1
+# Aisen A43FDS963 (TP.SK518D.PB802 / mt5862)
+# Verified from /vendor/tvconfig/config/ir_config.ini
+# Standard remote: NECext header 0x4040 (all safe keys)
+# Optional factory utility keys: NECext header 0x8890 (destructive reset/aging/auto-adjust keys EXCLUDED)
+#
+name: Power
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 0A F5 00 00
+#
+name: Up
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 0B F4 00 00
+#
+name: Down
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 0E F1 00 00
+#
+name: Left
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 10 EF 00 00
+#
+name: Right
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 11 EE 00 00
+#
+name: Ok
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 0D F2 00 00
+#
+name: Back
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 40 BF 00 00
+#
+name: Home
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 1A E5 00 00
+#
+name: Menu
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 42 BD 00 00
+#
+name: Vol_up
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 15 EA 00 00
+#
+name: Vol_dn
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 1C E3 00 00
+#
+name: Mute
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 0F F0 00 00
+#
+name: Ch_next
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 1F E0 00 00
+#
+name: Ch_prev
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 1E E1 00 00
+#
+name: Ch_list
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 1D E2 00 00
+#
+name: Info
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 18 E7 00 00
+#
+name: IR_Mouse
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 00 FF 00 00
+#
+name: Media
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 43 BC 00 00
+#
+name: Wifi_Settings
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 49 B6 00 00
+#
+name: Play
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 13 EC 00 00
+#
+name: Pause
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 1B E4 00 00
+#
+name: Stop
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 14 EB 00 00
+#
+name: Prev
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 53 AC 00 00
+#
+name: Next
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 5B A4 00 00
+#
+name: Rewind
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 57 A8 00 00
+#
+name: Fast_forward
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 54 AB 00 00
+#
+name: Audio
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 16 E9 00 00
+#
+name: Zoom
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 19 E6 00 00
+#
+name: Num_0
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 45 BA 00 00
+#
+name: Num_1
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 01 FE 00 00
+#
+name: Num_2
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 02 FD 00 00
+#
+name: Num_3
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 03 FC 00 00
+#
+name: Num_4
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 04 FB 00 00
+#
+name: Num_5
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 05 FA 00 00
+#
+name: Num_6
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 06 F9 00 00
+#
+name: Num_7
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 07 F8 00 00
+#
+name: Num_8
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 08 F7 00 00
+#
+name: Num_9
+type: parsed
+protocol: NECext
+address: 40 40 00 00
+command: 09 F6 00 00
+#
+name: Factory_Menu
+type: parsed
+protocol: NECext
+address: 88 90 00 00
+command: 18 E7 00 00
+#
+name: SW_Info
+type: parsed
+protocol: NECext
+address: 88 90 00 00
+command: 0E F1 00 00
+#
+name: Freeze
+type: parsed
+protocol: NECext
+address: 88 90 00 00
+command: 15 EA 00 00
+#
+name: Screen
+type: parsed
+protocol: NECext
+address: 88 90 00 00
+command: 4C B3 00 00
+#
+name: Subtitle
+type: parsed
+protocol: NECext
+address: 88 90 00 00
+command: 0C F3 00 00

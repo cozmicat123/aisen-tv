@@ -12,3 +12,4 @@ backups/
 *.tar.gz
 *.tar.xz
 *.zip
+remote-app/build/
