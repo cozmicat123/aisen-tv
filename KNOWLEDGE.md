@@ -1,23 +1,23 @@
 # KNOWLEDGE.md — aisen-tv (Verified Technical Specs)
 
 ## §1 Hardware & OS Specs (VERIFIED 2026-12-23)
-- **Board / Model:** `TP.SK518D.PB802` (`ro.product.board=SK518`, model `CloudTV518`, panel `HV430FHB-F90`).
+- **Retail Model / Board / Panel:** Aisen `A43FDS963` (FHD Smart TV, 2x HDMI, 2x USB, Bluetooth), board `TP.SK518D.PB802` (`ro.product.board=SK518`, model `CloudTV518`), panel `HV430FHB-F90` (43" BOE ADS/IPS LCD, not OLED).
 - **SoC / CPU / GPU:** `mt5862` (4x ARM Cortex-A53 `0xd03`, running 32-bit `armv7l` / `armeabi-v7a,armeabi`), `Mali-G31MP2`.
 - **Kernel:** `Linux localhost 4.9.118+ #1 SMP PREEMPT Sat Jun 4 08:45:01 CST 2022 armv7l`.
 - **Android Build:** Android `9.0`, `mt5862-userdebug 9 PPR2.180905.006.A1 TVOS-04.16.031.01.12 dev-keys`, firmware `20220604_082743`, upgrade filename `allupgrade518_8GB_1GB_ref75.bin`.
 - **Security / Boot / ADB:** `ro.build.type=userdebug`, `ro.debuggable=1`, `ro.secure=1`, `ro.adb.secure=0`, `persist.adb.tcp.port=5555`, `persist.service.adb.enable=1`, `ro.boot.verifiedbootstate=orange`, cmdline `SECURITY=OFF`, `tee_mode=optee`, SELinux `Enforcing`, `adb root` shell runs as `uid=0(root)` in `u:r:xu:s0`.
 - **Memory & Storage:** 899 MB RAM (baseline 777 MB used excl. buffers/cache, 121 MB available), 500 MB `/dev/block/zram0` swap (101 MB used). Storage: `/data` (`mmcblk0p33`) 3.2G (1.4G free), `/cache` (`mmcblk0p29`) 870M (868M free), `/` (`mmcblk0p28`, `ro`) 1.1G, `/vendor` (`mmcblk0p30`, `ro`) 0.9G, `/vendor/tvconfig` (`mmcblk0p5`, `rw`) 27M, `/vendor/tvcertificate` (`mmcblk0p3`, `rw`) 3.8M.
+- **Backlight & LED Hardware Quirk (VERIFIED):** Writing `0` to `/sys/class/backlight/backlight/brightness` (or `4` to `bl_power`) triggers `pwm_backlight_update_status` to turn off both backlight (`GPIO 201`) and panel VCC (`GPIO 7`), whereas writing `1` only re-enables `GPIO 201` (display stays dark until standby/reboot). Standard `/sys/class/gpio/gpio201/value` writes do not toggle the backlight; `Board.h` maps `PANEL_CTL=PAD_SAR2` and `INV_CTL=PAD_GPIO0_PM` via MStar `/dev/mik!gpio` / `/dev/mik!pwm`. Front LED: `/sys/class/panel_led/led_ctrl` (`0`=red, `1`=green, `2`=IR).
 
 ## §2 Partition Map & Backup Targets (`/dev/block/platform/mstar_mci.0/by-name`)
-`MMCBLK0_READ_OK=1` verified via `adb root`. Keep all dumps strictly local (contain burned HDCP/Widevine keys, MACs, SN).
-- **Phase 1 Priority Small Backup Set (~136 MB total):**
-  - `MBOOT` (`mmcblk0p1`, 5120 KB), `MPOOL` (`mmcblk0p2`, 3072 KB)
-  - `tvcertificate` (`mmcblk0p3`, 8192 KB), `eeprom_a` (`mmcblk0p4`, 1024 KB), `tvconfig` (`mmcblk0p5`, 32768 KB)
-  - `misc` (`mmcblk0p7`, 512 KB), `recovery` (`mmcblk0p8`, 32768 KB), `boot` (`mmcblk0p9`, 32768 KB)
-  - `optee` (`mmcblk0p10`, 6144 KB), `armfw` (`mmcblk0p11`, 64 KB), `RTPM` (`mmcblk0p12`, 256 KB), `dtb` (`mmcblk0p13`, 1024 KB), `frc` (`mmcblk0p14`, 1024 KB)
-  - `vbmeta_a` (`mmcblk0p19`, 1024 KB), `factorydata` (`mmcblk0p27`, 8192 KB), `factory_a` (`mmcblk0p32`, 5120 KB)
-  - Plus `mmcblk0boot0` (4096 KB) and `mmcblk0boot1` (4096 KB) if readable.
-- **Large / Optional Partitions (skip full dump unless needed):** `system` (`mmcblk0p28`, 1.25 GB), `vendor` (`mmcblk0p30`, 1.05 GB), `tvservice` (`mmcblk0p31`, 143 MB), `linux_rootfs_a` (`mmcblk0p15`, 87 MB), `3rd_a` (`mmcblk0p17`, 25 MB), `3rd_rw` (`mmcblk0p18`, 153 MB), `cache` (`mmcblk0p29`, 921 MB), `userdata` (`mmcblk0p33`, 3.51 GB).
+`MMCBLK0_READ_OK=1` verified via `adb root`. Keep all dumps strictly local outside git (contain burned HDCP/Widevine keys, MACs, SN).
+- **Phase 1 Full Local Backup (VERIFIED 2026-12-23):** Stored at `~/aisen-tv-backups/pre-reset/` (`2.8G`, `SHA256SUMS.all.txt`, `36/36` OK, TV-vs-local SHA256 verified):
+  - Core/Key/Calibration/Boot (16): `MBOOT` (`p1`, 5M), `MPOOL` (`p2`, 3M), `tvcertificate` (`p3`, 8M), `eeprom_a` (`p4`, 1M), `tvconfig` (`p5`, 32M), `misc` (`p7`, 512K), `recovery` (`p8`, 32M), `boot` (`p9`, 32M), `optee` (`p10`, 6M), `armfw` (`p11`, 64K), `RTPM` (`p12`, 256K), `dtb` (`p13`, 1M), `frc` (`p14`, 1M), `vbmeta_a` (`p19`, 1M), `factorydata` (`p27`, 8M), `factory_a` (`p32`, 5M).
+  - Additional/Support (12): `linux_rootfs_a` (`p15`, 87M, MediaTek read-only squashfs TV middleware), `basic_a` (`p16`, 1M), `3rd_a` (`p17`, 25M), `3rd_rw` (`p18`, 153M), `ciplus` (`p20`, 1M), `dvbsdb_a` (`p21`, 1M), `cha` (`p22`, 1M), `chb` (`p23`, 1M), `upgrade` (`p24`, 1M), `schedpvr` (`p25`, 1M), `odm_a` (`p26`, 1M), `tvservice` (`p31`, 143M).
+  - Full OS Images (2): `system` (`p28`, 1.25G), `vendor` (`p30`, 1.05G).
+  - Raw eMMC Boot & GPT (3): `mmcblk0boot0` (4M), `mmcblk0boot1` (4M), `mmcblk0_head_1m.img` (1M).
+  - Logical FS Tarballs (3): `fs/tvconfig.tar.gz` (507 entries), `fs/tvcertificate.tar.gz` (11 entries), `fs/factory.tar.gz` (5 entries).
+- **Intentionally Skipped / Hardware-Sealed:** `cache` (`p29`, 921M), `userdata` (`p33`, 3.51G), and hardware-sealed `mmcblk0rpmb` (512K, unreadable via `dd`).
 
 ## §3 Packages & RAM Baseline (Phase 2 Input)
 - **Active HOME launcher:** `tv.cloudwalker.cwnxt.launcher.com` (`/vendor/app/cw_launcher/cw_launcher.apk`), top RSS consumer at **173,404 KB (~173 MB)**.
@@ -42,8 +42,15 @@
   - Useful safe codes: `POWER=0x0001`, `FACAPI_CVTE_MENU_SHOW=0x0018`, `MENU=0x0046`, `BACK=0x004a`, `HOME=0x0059`, `EPG=0x004d`, `SUBTITLE=0x000c`, `RED=0x001d`, `GREEN=0x001e`, `YELLOW=0x001f`, `BLUE=0x001c`.
   - **NEVER expose in daily remote:** `FACAPI_CVTE_RESET_F1=0x0008`, `FACAPI_CVTE_AGING=0x000b`, `CVT_FAC_AUTO_ADJUST=0x0054`.
 
-## §5 Kernel & `chroot` Features (VERIFIED)
-- `/proc/config.gz` flags: `CONFIG_NAMESPACES=y`, `CONFIG_CGROUPS=y`, `CONFIG_SECCOMP=y`, `CONFIG_ZRAM=y`, `CONFIG_BLK_DEV_LOOP=y`, `CONFIG_EXT4_FS=y`, `CONFIG_FUSE_FS=y`, `CONFIG_SQUASHFS=y`.
-- Filesystems: `ext2/3/4`, `squashfs`, `vfat`, `ntfs`, `cifs`, `fuse`, `tmpfs`, `cgroup`, `cgroup2`.
-- Built-in binaries: `/system/bin/chroot`, `/system/bin/mount`, `/system/bin/losetup`, `/system/bin/busybox` (`v1.19.2`).
-- Target distro if Phase 4 runs: minimal headless Alpine Linux `armv7` minirootfs (prefer ext4 image on USB or `/data/local/alpine` with tight RAM budget after debloat).
+## §5 Kernel & Linux Container Features (VERIFIED 2026-12-23)
+- **Architecture:** 32-bit `armv7l` (`armeabi-v7a`) -> `APatch` / `KernelPatch` is a hard **No-Go** (requires `aarch64` kernel).
+- **`/proc/config.gz` Present:** `CONFIG_NAMESPACES`, `CONFIG_UTS_NS`, `CONFIG_IPC_NS`, `CONFIG_POSIX_MQUEUE`, `CONFIG_CGROUPS`, `CONFIG_CGROUP_FREEZER`, `CONFIG_CGROUP_CPUACCT`, `CONFIG_SECCOMP`, `CONFIG_SECCOMP_FILTER`, `CONFIG_DEVTMPFS`, `CONFIG_TMPFS`, `CONFIG_BRIDGE`, `CONFIG_NETFILTER_XT_MATCH_CONNTRACK`, `CONFIG_NETFILTER_XT_MATCH_STATE`, `CONFIG_BPF_SYSCALL`, `CONFIG_ZRAM`, `CONFIG_BLK_DEV_LOOP`, `CONFIG_EXT4_FS`, `CONFIG_FUSE_FS`, `CONFIG_SQUASHFS`, `CONFIG_MODULES`, `CONFIG_MODULE_UNLOAD`, `CONFIG_MODVERSIONS`, `CONFIG_KALLSYMS`.
+- **Runtime Namespaces (`/proc/self/ns/`):** `mnt`, `uts`, `ipc`, `cgroup` ONLY. **Missing:** `PID_NS`, `NET_NS`, `USER_NS`, `SYSVIPC`, `VETH`, `OVERLAY_FS`, `MEMCG` -> `Droidspaces` and `LXC` are **No-Go**.
+- **Modules:** 21 vendor `.ko` modules loaded from `/vendor/lib/modules` (`utpa2k`, `mik`, `dtv_driver`, `mali_kbase`, `8723du`, etc.); `CONFIG_MODVERSIONS=y` makes custom `.ko` injection impractical without exact vendor headers/`Module.symvers`, and LKMs cannot add missing core namespaces.
+- **Built-in Tools & Filesystems:** `/system/bin/chroot`, `/system/bin/mount`, `/system/bin/losetup`, `/system/bin/busybox` (`v1.19.2`); `ext2/3/4`, `squashfs`, `vfat`, `ntfs`, `cifs`, `fuse`, `tmpfs`, `cgroup`, `cgroup2`.
+- **Phase 4 Target:** Minimal headless Alpine Linux `armv7` minirootfs using static `armv7`/`armhf` `ruri` (recommended: supports default chroot mode, `--set-flag no_pid_ns`, and clean `ruri -U` unmount) or plain `/system/bin/chroot` fallback.
+
+## §6 Root & Wireless ADB Workflow (VERIFIED 2026-12-23)
+- **`wadb` Alias:** `@tv` bound to `CloudTV518` (`wadb alias tv peer`). `wadb` parses the target alias as `args[0]`, so invoke `wadb @tv <adb-args...>` or `WADB_WAIT=15 wadb @tv ...` (never place `--wait` before `@tv`).
+- **Root Elevation:** After boot, `adbd` starts as `uid=2000(shell)`. Run `wadb @tv root` (restarts `adbd` as `uid=0(root)` in `u:r:xu:s0`), wait ~2s, then run `wadb @tv shell ...`.
+- **Reboot Persistence:** `adb reboot` shuts down Android and parks the board in Standby (red LED). Waking with Power preserves `persist.service.adb.enable=1` and `persist.adb.tcp.port=5555` without re-entering `MENU + 1147` (a full Android Settings Factory Data Reset will likely clear Wi-Fi/ADB and require re-enabling once).
